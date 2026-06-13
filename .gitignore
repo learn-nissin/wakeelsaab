@@ -1,0 +1,21 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Block large documents and assets
+data/raw/
+data/processed/
+staging_data/
+*.pdf
+*.txt
+
+# Block local AI models
+models/
+bge-reranker-base/
+ms-marco-MiniLM-L-6-v2/
+
+# Block databases
+*.db
+*.sqlite
+data/logs/

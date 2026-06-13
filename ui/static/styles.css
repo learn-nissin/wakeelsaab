@@ -1,0 +1,578 @@
+/* WakeelSaab Web UI - Stylesheet */
+
+:root {
+    --bg-primary: #0b0f19;
+    --bg-secondary: #121826;
+    --border-color: #21293d;
+    --accent-color: #4b6ef5;
+    --accent-gradient: linear-gradient(135deg, #4b6ef5, #8a4bf5);
+    --text-primary: #f3f4f6;
+    --text-muted: #9ca3af;
+    --card-bg: rgba(22, 28, 45, 0.6);
+    --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.3);
+    --avatar-user-bg: #4b6ef5;
+    --avatar-ai-bg: #8a4bf5;
+    --error-color: #ef4444;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Outfit', sans-serif;
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    overflow: hidden;
+    height: 100vh;
+}
+
+.app-container {
+    display: flex;
+    height: 100vh;
+    width: 100vw;
+}
+
+/* 1. Sidebar Styles */
+.sidebar {
+    width: 320px;
+    background-color: var(--bg-secondary);
+    border-right: 1px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    flex-shrink: 0;
+}
+
+.logo-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
+}
+
+.logo-icon {
+    font-size: 24px;
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.logo-text h1 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+}
+
+.logo-text span {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+.status-panel {
+    background-color: rgba(30, 41, 59, 0.4);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 24px;
+}
+
+.status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #10b981;
+    border-radius: 50%;
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    animation: pulse 1.8s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+    }
+    70% {
+        transform: scale(1);
+        box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+    }
+    100% {
+        transform: scale(0.95);
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+    }
+}
+
+.status-label {
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.status-details p {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+}
+
+.status-details span {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.history-list {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.nav-header {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.nav-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    outline: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+}
+
+.nav-btn.active, .nav-btn:hover {
+    background-color: rgba(75, 110, 245, 0.1);
+    color: var(--text-primary);
+}
+
+.clear-btn {
+    width: 100%;
+    background: none;
+    border: 1px solid #ef444460;
+    color: #fca5a5;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    margin-top: 16px;
+}
+
+.clear-btn:hover {
+    background-color: rgba(239, 68, 68, 0.1);
+}
+
+/* 2. Main Chat Panel Styles */
+.chat-panel {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--bg-primary);
+}
+
+.chat-header {
+    height: 72px;
+    border-bottom: 1px solid var(--border-color);
+    padding: 0 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: rgba(11, 15, 25, 0.8);
+    backdrop-filter: blur(12px);
+    z-index: 10;
+}
+
+.header-info h2 {
+    font-size: 16px;
+    font-weight: 600;
+}
+
+.header-info p {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
+.badge-pill {
+    background-color: rgba(75, 110, 245, 0.15);
+    border: 1px solid rgba(75, 110, 245, 0.3);
+    color: #93c5fd;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+/* 3. Messages Container */
+.messages-container {
+    flex-grow: 1;
+    overflow-y: auto;
+    padding: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.message {
+    display: flex;
+    gap: 16px;
+    max-width: 85%;
+}
+
+.msg-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+}
+
+.user-message {
+    align-self: flex-end;
+    flex-direction: row;
+}
+
+.user-message .msg-avatar {
+    background-color: var(--avatar-user-bg);
+}
+
+.user-message .msg-content {
+    background-color: #1e293b;
+    border-radius: 12px 0 12px 12px;
+    padding: 16px;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.ai-message {
+    align-self: flex-start;
+}
+
+.ai-message .msg-avatar {
+    background: var(--accent-gradient);
+}
+
+.ai-message .msg-content {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 0 12px 12px 12px;
+    padding: 20px;
+    font-size: 15px;
+    line-height: 1.6;
+    width: 100%;
+}
+
+.system-message {
+    align-self: center;
+    max-width: 70%;
+    background-color: rgba(30, 41, 59, 0.3);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+}
+
+.system-message .msg-avatar {
+    background-color: rgba(75, 110, 245, 0.2);
+    color: #60a5fa;
+}
+
+.system-message .msg-content p {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.system-message .msg-content p:last-child {
+    margin-bottom: 0;
+}
+
+.system-error {
+    align-self: center;
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.25);
+    color: #fca5a5;
+    border-radius: 8px;
+    padding: 12px 20px;
+}
+
+.system-error .msg-avatar {
+    color: var(--error-color);
+}
+
+/* 4. Action buttons & citations inside response */
+.action-footer {
+    display: flex;
+    gap: 16px;
+    margin-top: 14px;
+    border-top: 1px solid var(--border-color);
+    padding-top: 12px;
+}
+
+.action-link-btn {
+    background: none;
+    border: none;
+    outline: none;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: color 0.2s;
+}
+
+.action-link-btn:hover, .action-link-btn.active {
+    color: var(--accent-color);
+}
+
+.citation-tag {
+    background-color: rgba(138, 75, 245, 0.15);
+    border: 1px solid rgba(138, 75, 245, 0.3);
+    color: #c084fc;
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: default;
+}
+
+/* Expandable citations section */
+.citations-section {
+    display: none;
+    background-color: rgba(30, 41, 59, 0.2);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 12px;
+}
+
+.citations-section.active {
+    display: block;
+}
+
+.citations-section h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+}
+
+.citations-section ul {
+    list-style: none;
+}
+
+.citations-section li {
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: var(--text-primary);
+}
+
+.citations-section li:last-child {
+    margin-bottom: 0;
+}
+
+.citations-section li strong {
+    color: #c084fc;
+}
+
+.chunk-id {
+    font-size: 11px;
+    color: var(--text-muted);
+}
+
+/* 5. Performance traces details style */
+.trace-details {
+    display: none;
+    background-color: rgba(30, 41, 59, 0.2);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 12px;
+}
+
+.trace-details.active {
+    display: block;
+}
+
+.trace-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.trace-item {
+    background-color: rgba(11, 15, 25, 0.4);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 8px;
+    text-align: center;
+}
+
+.trace-item span {
+    display: block;
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+}
+
+.trace-item strong {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent-color);
+}
+
+.trace-model-info {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+}
+
+.trace-model-info span {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+/* 6. Input Area Styles */
+.input-panel {
+    padding: 24px 32px 32px 32px;
+    background-color: var(--bg-primary);
+    border-top: 1px solid var(--border-color);
+}
+
+.input-wrapper {
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: var(--shadow-md);
+}
+
+.input-wrapper textarea {
+    flex-grow: 1;
+    background: none;
+    border: none;
+    outline: none;
+    resize: none;
+    color: var(--text-primary);
+    font-size: 15px;
+    max-height: 120px;
+    min-height: 24px;
+}
+
+.input-wrapper textarea::placeholder {
+    color: var(--text-muted);
+}
+
+.send-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    background: var(--accent-gradient);
+    border: none;
+    outline: none;
+    color: white;
+    cursor: pointer;
+    transition: transform 0.2s, opacity 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.send-btn:hover {
+    transform: scale(1.05);
+    opacity: 0.95;
+}
+
+/* 7. Typing Indicator Styles */
+.typing-indicator {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    padding: 16px 24px;
+    background-color: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 20px;
+    width: fit-content;
+    margin-left: 84px;
+    margin-bottom: 24px;
+}
+
+.typing-indicator.active {
+    display: flex;
+}
+
+.indicator-dot {
+    width: 6px;
+    height: 6px;
+    background-color: var(--accent-color);
+    border-radius: 50%;
+    animation: typing 1s infinite alternate;
+}
+
+.indicator-dot:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.indicator-dot:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes typing {
+    0% { transform: translateY(0); opacity: 0.4; }
+    100% { transform: translateY(-4px); opacity: 1; }
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-primary);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--text-muted);
+}

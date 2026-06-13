@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WakeelSaab - Legal AI Assistant</title>
+    <!-- Google Fonts & FontAwesome Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation / History overview -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="fa-solid fa-scale-balanced logo-icon"></i>
+                <div class="logo-text">
+                    <h1>WakeelSaab</h1>
+                    <span>Legal AI Agent</span>
+                </div>
+            </div>
+            
+            <div class="status-panel">
+                <div class="status-indicator">
+                    <span class="pulse-dot"></span>
+                    <span class="status-label">Offline Core Active</span>
+                </div>
+                <div class="status-details">
+                    <p>Database: <span>Constitution of India</span></p>
+                    <p>Articles: <span>440 Indexed</span></p>
+                </div>
+            </div>
+
+            <nav class="history-list">
+                <div class="nav-header">Active Session</div>
+                <button class="nav-btn active">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>Legal QA Session</span>
+                </button>
+            </nav>
+
+            <button class="clear-btn" id="clearChatBtn">
+                <i class="fa-solid fa-trash-can"></i>
+                <span>Clear Chat History</span>
+            </button>
+        </aside>
+
+        <!-- Main Chat Panel -->
+        <main class="chat-panel">
+            <header class="chat-header">
+                <div class="header-info">
+                    <h2>Constitutional Law QA</h2>
+                    <p>Query hybrid vector SQLite index & rerank with Cross-Encoders</p>
+                </div>
+                <div class="header-actions">
+                    <div class="badge-pill">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span>CPU Optimized (<6GB)</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Chat message container -->
+            <div class="messages-container" id="messagesContainer">
+                <!-- Welcome Message -->
+                <div class="message system-message">
+                    <div class="msg-avatar">
+                        <i class="fa-solid fa-gavel"></i>
+                    </div>
+                    <div class="msg-content">
+                        <p>Welcome! I am <strong>WakeelSaab</strong>, your conversational legal AI assistant. I retrieve, rerank, and synthesize answers directly from the Constitution of India.</p>
+                        <p>Ask me any question (e.g. <em>"What is the Right to Education under Article 21A?"</em> or <em>"Explain Article 14"</em>), and ask follow-up questions naturally!</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Typing indicator -->
+            <div class="typing-indicator" id="typingIndicator">
+                <div class="indicator-dot"></div>
+                <div class="indicator-dot"></div>
+                <div class="indicator-dot"></div>
+            </div>
+
+            <!-- Input area -->
+            <footer class="input-panel">
+                <form id="chatForm" class="input-wrapper">
+                    <textarea 
+                        id="queryInput" 
+                        placeholder="Type a legal query or follow-up question..." 
+                        rows="1"
+                        required
+                    ></textarea>
+                    <button type="submit" class="send-btn" id="sendBtn">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </footer>
+        </main>
+    </div>
+
+    <script>
+        const messagesContainer = document.getElementById("messagesContainer");
+        const chatForm = document.getElementById("chatForm");
+        const queryInput = document.getElementById("queryInput");
+        const typingIndicator = document.getElementById("typingIndicator");
+        const clearChatBtn = document.getElementById("clearChatBtn");
+
+        // Maintain conversational memory
+        let chatHistory = [];
+
+        // Auto-grow textarea
+        queryInput.addEventListener("input", function() {
+            this.style.height = "auto";
+            this.style.height = (this.scrollHeight) + "px";
+        });
+
+        // Submit form
+        chatForm.addEventListener("submit", async function(e) {
+            e.preventDefault();
+            const message = queryInput.value.trim();
+            if (!message) return;
+
+            // Clear input & reset height
+            queryInput.value = "";
+            queryInput.style.height = "auto";
+            queryInput.focus();
+
+            // Append User Message to UI
+            appendUserMessage(message);
+
+            // Show Typing Indicator
+            typingIndicator.classList.add("active");
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+            try {
+                const response = await fetch("/api/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        message: message,
+                        history: chatHistory
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error("Pipeline server error.");
+                }
+
+                const data = await response.json();
+                
+                // Hide indicator
+                typingIndicator.classList.remove("active");
+
+                // Append AI Response
+                appendAIMessage(data.answer, data.citations, data.trace);
+
+                // Update memory
+                chatHistory.push(["user", message]);
+                chatHistory.push(["assistant", data.answer]);
+
+            } catch (err) {
+                typingIndicator.classList.remove("active");
+                appendSystemError("Error contacting RAG pipeline. Please make sure the backend server is running.");
+            }
+        });
+
+        // Clear button click
+        clearChatBtn.addEventListener("click", function() {
+            chatHistory = [];
+            // Clear message list except welcome message
+            const welcome = messagesContainer.firstElementChild;
+            messagesContainer.innerHTML = "";
+            messagesContainer.appendChild(welcome);
+        });
+
+        function appendUserMessage(text) {
+            const msgDiv = document.createElement("div");
+            msgDiv.className = "message user-message";
+            msgDiv.innerHTML = `
+                <div class="msg-content">${escapeHTML(text)}</div>
+                <div class="msg-avatar"><i class="fa-solid fa-user"></i></div>
+            `;
+            messagesContainer.appendChild(msgDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function appendAIMessage(answer, citations, trace) {
+            const msgDiv = document.createElement("div");
+            msgDiv.className = "message ai-message";
+            
+            // Unpack trace items
+            const timings = trace.timings || {};
+            const counts = trace.counts || {};
+            const model = trace.model || "Unknown";
+            
+            // Format citations list
+            let citationsHTML = "";
+            if (citations && citations.length > 0) {
+                citationsHTML = `
+                    <div class="citations-section">
+                        <h4>Cited Sources</h4>
+                        <ul>
+                            ${citations.map(c => `
+                                <li><strong>${c.citation_key}</strong> - ${c.heading} <span class="chunk-id">(${c.chunk_id})</span></li>
+                            `).join("")}
+                        </ul>
+                    </div>
+                `;
+            }
+
+            // Trace metrics
+            const traceHTML = `
+                <div class="trace-details">
+                    <div class="trace-grid">
+                        <div class="trace-item"><span>Total Latency</span><strong>${timings.total_seconds || 0}s</strong></div>
+                        <div class="trace-item"><span>Retrieval</span><strong>${timings.retrieval_seconds || 0}s</strong></div>
+                        <div class="trace-item"><span>Reranking</span><strong>${timings.reranking_seconds || 0}s</strong></div>
+                        <div class="trace-item"><span>Generation</span><strong>${timings.generation_seconds || 0}s</strong></div>
+                        <div class="trace-item"><span>Retrieved Chunks</span><strong>${counts.retrieved || 0}</strong></div>
+                        <div class="trace-item"><span>Citations</span><strong>${counts.citations || 0}</strong></div>
+                    </div>
+                    <div class="trace-model-info">Active Model: <span>${model}</span></div>
+                </div>
+            `;
+
+            msgDiv.innerHTML = `
+                <div class="msg-avatar"><i class="fa-solid fa-scale-balanced"></i></div>
+                <div class="msg-content">
+                    <div class="answer-text">${formatMarkdownCitations(answer)}</div>
+                    
+                    <div class="action-footer">
+                        ${citations && citations.length > 0 ? `<button class="action-link-btn" onclick="toggleSection(this, '.citations-section')"><i class="fa-solid fa-book-bookmark"></i> View Citations</button>` : ""}
+                        <button class="action-link-btn" onclick="toggleSection(this, '.trace-details')"><i class="fa-solid fa-chart-line"></i> View Trace</button>
+                    </div>
+                    
+                    ${citationsHTML}
+                    ${traceHTML}
+                </div>
+            `;
+            messagesContainer.appendChild(msgDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        function appendSystemError(text) {
+            const msgDiv = document.createElement("div");
+            msgDiv.className = "message system-error";
+            msgDiv.innerHTML = `
+                <div class="msg-avatar"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="msg-content">${text}</div>
+            `;
+            messagesContainer.appendChild(msgDiv);
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+
+        // Toggles citations/trace blocks
+        window.toggleSection = function(btn, selector) {
+            const container = btn.closest(".msg-content");
+            const section = container.querySelector(selector);
+            section.classList.toggle("active");
+            btn.classList.toggle("active");
+            messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        };
+
+        function escapeHTML(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        // Highlights citations [1] inside generated text
+        function formatMarkdownCitations(text) {
+            let formatted = escapeHTML(text);
+            formatted = formatted.replace(/\[(\d+)\]/g, '<span class="citation-tag">[$1]</span>');
+            return formatted;
+        }
+    </script>
+</body>
+</html>

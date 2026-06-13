@@ -1,0 +1,18 @@
+[
+  "tests/test_chunking.py::test_chunk_sections_returns_chunk_records",
+  "tests/test_chunking.py::test_paragraph_sliding_window_chunking",
+  "tests/test_chunking.py::test_word_sliding_window_fallback",
+  "tests/test_contracts.py::test_contract_objects_can_be_created",
+  "tests/test_conversational.py::test_conversational_retrieval_and_history_formatting",
+  "tests/test_evaluation.py::test_evaluator_metrics",
+  "tests/test_generation.py::test_citation_extraction",
+  "tests/test_generation.py::test_grounded_generator_empty_context",
+  "tests/test_generation.py::test_grounded_generator_with_context",
+  "tests/test_indexing.py::test_embedding_generator_mock_fallback",
+  "tests/test_indexing.py::test_vector_index_operations",
+  "tests/test_ingestion.py::test_read_text_file",
+  "tests/test_ingestion_pipeline.py::test_load_text_as_parsed_document",
+  "tests/test_normalization.py::test_normalize_bns_document",
+  "tests/test_normalization.py::test_normalize_parsed_document_returns_one_section",
+  "tests/test_retrieval.py::test_hybrid_retrieval_and_reranking"
+]
